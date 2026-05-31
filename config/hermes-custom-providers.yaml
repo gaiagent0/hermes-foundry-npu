@@ -1,0 +1,13 @@
+# Hermes főprofil custom_providers blokk — foundry-npu entry
+# Hely: C:\Users\istva\AppData\Local\hermes\config.yaml
+# (2026-05-31 hozzaadva)
+
+custom_providers:
+- api_key: foundry-local
+  api_mode: chat_completions
+  base_url: http://localhost:5272/v1
+  model: deepseek-r1-distill-qwen-7b-qnn-npu:2
+  name: foundry-npu
+# Hasznalat Hermesben: /model custom:foundry-npu
+# Megjegyzes: a főprofil közvetlenül :5272-re mutat (LiteLLM nelkul)
+# Az npu-agent profil :4001-en at megy (LiteLLM proxy, tool calling routing)

@@ -1,0 +1,14 @@
+{
+  "id": "de72595f8c54",
+  "name": "npu-daily-journal",
+  "description": "Napi naplóbejegyzés írása az Obsidian vault-ba, NPU-n futó Qwen2.5-7B modellel.",
+  "prompt": "Te vagy az NPU Agent. Írd meg a mai naplóbejegyzést magyarul.\n\n1. Írd ki a mai dátumot (YYYY-MM-DD formátumban)\n2. Generálj egy rövid (3-5 mondatos) naplóbejegyzést a mai napról. Légy kreatív, pozitív, emlékezetes.\n3. Írd a bejegyzést a C:\\Users\\istva\\Documents\\gaiagent\\gaiagent\\ai\\naplo\\ mappába, fájlnév: YYYY-MM-DD.md\n4. Ha a mappa nem létezik, hozd létre.\n5. Írd ki a befejezés állapotát.",
+  "skills": ["foundry-npu"],
+  "model": null,
+  "provider": null,
+  "schedule": "0 8 * * *",
+  "profile": "npu-agent",
+  "deliver": "local",
+  "enabled_toolsets": ["file", "terminal"],
+  "notes": "Ez a cron job az npu-agent profilt használja — Qwen2.5-7B NPU-n fut, tool calling required módban. A Foundry service-nek és LiteLLM proxy-nak futnia kell."
+}

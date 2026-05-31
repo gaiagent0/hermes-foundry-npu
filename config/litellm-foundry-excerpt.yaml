@@ -1,0 +1,48 @@
+# LiteLLM Proxy konfig — Foundry NPU modellek kivonata
+# Teljes fajl: C:\AI\apps\litellm-win\litellm_config.yaml
+# Port: 4001 | master_key: sk-win-vivo2
+
+model_list:
+
+  # Foundry NPU — Qwen2.5-7B (ELSORENDU — tool calling, agent hasznalat)
+  - model_name: foundry-npu
+    litellm_params:
+      model: openai/qwen2.5-7b-instruct-qnn-npu:2
+      api_base: http://localhost:5272/v1
+      api_key: foundry-local
+      timeout: 180
+    model_info:
+      mode: chat
+      supports_function_calling: true
+
+  # Foundry NPU — DeepSeek-R1-7B (reasoning only, no tool calling)
+  - model_name: foundry-npu-deepseek
+    litellm_params:
+      model: openai/deepseek-r1-distill-qwen-7b-qnn-npu:2
+      api_base: http://localhost:5272/v1
+      api_key: foundry-local
+      timeout: 180
+    model_info:
+      mode: chat
+
+  # Genie NPU — Llama3.1-8B (masik NPU stack, :8912)
+  - model_name: genie-npu
+    litellm_params:
+      model: openai/llama3.1-8b-8380-qnn2.38
+      api_base: http://localhost:8912/v1
+      api_key: none
+      timeout: 60
+    model_info:
+      mode: chat
+
+# Routing: Hermes -> LiteLLM :4001 -> Foundry :5272 -> NPU
+# Ha Foundry nem fut: LiteLLM fallback -> lm-studio / hermes-groq
+router_settings:
+  routing_strategy: latency-based-routing
+  fallbacks:
+    - foundry-npu:
+        - lm-studio
+        - hermes-groq
+
+general_settings:
+  master_key: sk-win-vivo2
