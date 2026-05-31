@@ -9,17 +9,17 @@ model:
 
 # === CUSTOM PROVIDERS ===
 custom_providers:
-- api_key: sk-win-vivo2
+- api_key: sk-win-vivo2         # lokális LiteLLM master key — nem érzékeny
   api_mode: chat_completions
   base_url: http://localhost:4001/v1
   model: foundry-npu
   name: foundry-npu
-- api_key: freellmapi-691ef37f9ee1695fd7446058c718481b34b84c2395bb1dd6
+- api_key: YOUR_FREELLMAPI_KEY  # <-- env var: FREELLMAPI_API_KEY
   api_mode: chat_completions
   base_url: http://localhost:3001/v1
   model: deepseek-ai/deepseek-v4-pro
   name: freeLLMAPI
-- api_key: sk-lm-A865N8Gp:dQ7ZAyF73N8gq36KsiJT
+- api_key: YOUR_LMSTUDIO_KEY    # <-- env var: LM_API_KEY
   api_mode: chat_completions
   base_url: http://localhost:1234/v1
   model: local-model
@@ -27,7 +27,7 @@ custom_providers:
 
 # === AGENT BEALLITASOK ===
 agent:
-  reasoning_effort: medium      # NPU modellnek eleg, cloud agent=xhigh
+  reasoning_effort: medium
   max_turns: 90
   gateway_timeout: 3600
 
@@ -37,9 +37,6 @@ delegation:
   max_concurrent_children: 3
   max_spawn_depth: 1
   subagent_auto_approve: false
-
-# === MCP SZERVEREK ===
-# (context7, desktop_commander, github, obsidian, proxmox_mcp - lasd teljes config-ban)
 
 # === FALLBACK PROVIDERS ===
 fallback_providers:

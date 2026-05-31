@@ -81,21 +81,15 @@ Hermes npu-agent profil
   [1] Hermes → foundry-npu custom provider
       POST http://localhost:4001/v1/chat/completions
       model: foundry-npu
-      api_key: sk-win-vivo2
   |
   [2] LiteLLM :4001 → model routing
       foundry-npu → openai/qwen2.5-7b-instruct-qnn-npu:2
       api_base: http://localhost:5272/v1
   |
-  [3] Foundry :5272 → QNN EP
-      modell betöltve NPU-ra (Hexagon HTP)
+  [3] Foundry :5272 → QNN EP → Hexagon HTP NPU
       válasz ~3-5s
   |
-  [4] LiteLLM → Hermes
-      OpenAI-kompatibilis JSON response
-  |
-  [5] Hermes → tool_calls feldolgozás
-      (file, terminal, web toolsets)
+  [4] LiteLLM → Hermes → tool_calls feldolgozás
 ```
 
 ## Alternatív elérési módok
@@ -120,18 +114,18 @@ from foundry_local_sdk import FoundryLocalManager
 | Komponens | Verzió | Státusz | Port |
 |-----------|--------|---------|------|
 | Foundry CLI | 0.8.119.102 | AKTÍV | — |
-| Foundry Service | 0.8.119 | :5272 | 5272 |
+| Foundry Service | 0.8.119 | fut | 5272 |
 | foundry-local-sdk | PyPI latest | TELEPÍTVE | — |
-| LiteLLM | win | :4001 | 4001 |
+| LiteLLM | win | fut | 4001 |
 | QNN EP | v2.45.40 | REGISZTRÁLVA | — |
 | Qwen2.5-7B NPU | qnn-npu:2 | LETÖLTVE | — |
 | DeepSeek-R1-7B NPU | qnn-npu:2 | LETÖLTVE | — |
-| GenieAPIService | QAIRT 2.45.40 | :8912 | 8912 |
+| GenieAPIService | QAIRT 2.45.40 | fut | 8912 |
 
 ## Ismert limitációk
 
-- Foundry v1.2.0 CLI nem elérhető winget-en (csak v0.8.119) — Python SDK v1.2.0 API-t használ
-- `foundry cache list` → 500 Internal Server Error (0.8.119 bug, nem funkcionális)
+- Foundry v1.2.0 CLI nem elérhető winget-en (csak v0.8.119)
+- `foundry cache list` → 500 Internal Server Error (0.8.119 bug)
 - `usage.completion_tokens` = 0 REST válaszban (0.8.119 bug)
 - Modell load után ~5-10s amíg REST API stabilan válaszol
-- `DSP_INFO UNSUPPORTED_KEY: 49/50` — normális QNN warning, ignorálható
+- `DSP_INFO UNSUPPORTED_KEY: 49/50` — normális QNN warning
