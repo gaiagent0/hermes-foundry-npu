@@ -13,7 +13,7 @@ Hermes Agent (Windows, C:\Users\istva\AppData\Local\hermes\)
   |
   +-- custom_providers[foundry-npu]
   |     base_url: http://localhost:4001/v1   <- LiteLLM proxy
-  |     api_key:  sk-win-vivo2
+  |     api_key:  <LITELLM_MASTER_KEY>   # lokalis, .env-ben
   |
   v
 LiteLLM Proxy (:4001)  C:\AI\apps\litellm-win\

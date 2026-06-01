@@ -199,9 +199,61 @@ print(resp.choices[0].message.content)
 ```
 
 **Feltétel:** Foundry service + LiteLLM proxy futnia kell 08:00-kor.
-Windows Task Scheduler-be érdemes felvenni mindkét indítószkriptet:
+
+---
+
+## 9. Windows Task Scheduler — automatikus startup
+
+**Mikor:** Foundry + LiteLLM automatikusan induljanak login utan, hogy a cron job-ok (pl. npu-daily-journal 08:00) mar futo service-t taljanak.
+
+### Task letrehozasa (PowerShell, admin)
+
 ```powershell
-# Scheduled Task: FoundryStartup
-# Trigger: System startup + Login
-# Action: powershell -File C:\AI\apps\Foundry\start-foundry.ps1 --setup-only
+# 1. Foundry startup task
+$foundryAction = New-ScheduledTaskAction `
+    -Execute 'powershell.exe' `
+    -Argument '-WindowStyle Hidden -File "C:\AI\apps\Foundry\start-foundry.ps1" --setup-only'
+$trigger  = New-ScheduledTaskTrigger -AtLogOn
+$settings = New-ScheduledTaskSettingsSet `
+    -ExecutionTimeLimit (New-TimeSpan -Minutes 10) `
+    -RestartCount 2 -RestartInterval (New-TimeSpan -Minutes 1)
+Register-ScheduledTask `
+    -TaskName 'FoundryNPUStartup' `
+    -Action $foundryAction -Trigger $trigger `
+    -Settings $settings -RunLevel Highest -Force
 ```
+
+```powershell
+# 2. LiteLLM proxy startup task (60s kesleltetés — Foundry betoltes utan)
+$litellmAction = New-ScheduledTaskAction `
+    -Execute 'powershell.exe' `
+    -Argument '-WindowStyle Hidden -File "C:\AI\apps\litellm-win\start.ps1"'
+$trigger2 = New-ScheduledTaskTrigger -AtLogOn
+$trigger2.Delay = 'PT60S'
+Register-ScheduledTask `
+    -TaskName 'LiteLLMProxyStartup' `
+    -Action $litellmAction -Trigger $trigger2 `
+    -Settings $settings -RunLevel Highest -Force
+```
+
+### Ellenorzes es kezeles
+
+```powershell
+# Statusz
+Get-ScheduledTask | Where-Object TaskName -match 'Foundry|LiteLLM' | Select TaskName, State
+
+# Manualis inditas
+Start-ScheduledTask -TaskName 'FoundryNPUStartup'
+Start-ScheduledTask -TaskName 'LiteLLMProxyStartup'
+
+# Letiltas / Torles
+Disable-ScheduledTask -TaskName 'FoundryNPUStartup'
+Unregister-ScheduledTask -TaskName 'FoundryNPUStartup' -Confirm:$false
+```
+
+### Megjegyzesek
+
+- `PT60S` delay: Foundry modell betoltes ~30-60s, LiteLLM csak utana
+- `-WindowStyle Hidden`: hatterben fut, nem ugrik fel ablak loginkor
+- `-RunLevel Highest`: szukseges portproxy es service parancsokhoz
+- Modell env var task-ban: adjuk hozza az Argument-hez: `$env:FOUNDRY_MODEL='qwen2.5-7b';`
